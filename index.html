@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Quiz - Ecuaciones Diferenciales</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, orange, yellow, white);
+      color: #333;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      width: 80%;
+      max-width: 700px;
+      margin: 50px auto;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 15px;
+      padding: 30px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.3);
+    }
+    h1 {
+      font-size: 26px;
+      margin-bottom: 20px;
+      color: #e67e22;
+    }
+    #pregunta {
+      font-size: 20px;
+      margin: 20px 0;
+      font-weight: bold;
+    }
+    .opcion {
+      display: block;
+      margin: 10px auto;
+      padding: 12px;
+      width: 80%;
+      background: orange;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .opcion:hover {
+      background: #e67e22;
+    }
+    #progreso, #temporizador {
+      margin-top: 15px;
+      font-weight: bold;
+      font-size: 18px;
+    }
+    #puntaje {
+      margin-top: 10px;
+      font-size: 18px;
+    }
+    #resultado {
+      font-size: 22px;
+      margin-top: 20px;
+      font-weight: bold;
+      color: #d35400;
+    }
+    footer {
+      margin-top: 25px;
+      font-size: 14px;
+      color: #333;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎮 Quiz de Ecuaciones Diferenciales</h1>
+    <div id="pregunta"></div>
+    <div id="opciones"></div>
+    <div id="progreso"></div>
+    <div id="temporizador"></div>
+    <div id="puntaje">Puntaje: 0</div>
+    <div id="resultado"></div>
+    <footer>
+      By <b>Yair Ospino</b>, <b>Lucas Herazo</b> y <b>Diomar Ochoa</b>
+    </footer>
+  </div>
+
+  <script>
+    const preguntas = [
+      "1. ¿Qué es una ecuación diferencial homogénea?",
+      "2. ¿Qué es una ecuación diferencial no homogénea?",
+      "3. ¿Qué son los coeficientes lineales constantes en una ecuación diferencial?",
+      "4. ¿Qué son los coeficientes lineales variables en una ecuación diferencial?",
+      "5. ¿Cuál de las siguientes es una ecuación lineal con coeficientes constantes?",
+      "6. ¿Cuál de las siguientes es una ecuación lineal con coeficientes variables?",
+      "7. ¿Cómo se resuelven las ecuaciones diferenciales lineales con coeficientes constantes?",
+      "8. ¿Qué tipo de funciones aparecen comúnmente en las soluciones de ecuaciones con coeficientes constantes?",
+      "9. ¿Qué se suele usar para resolver ecuaciones lineales con coeficientes variables?",
+      "10. ¿Por qué las ecuaciones no homogéneas incluyen un término independiente?"
+    ];
+
+    const opciones = [
+      ["A) Una ecuación donde todos los términos dependen de la función y y sus derivadas", "B) Una que siempre incluye una constante fija", "C) Una que no depende de la variable independiente", "D) Una de segundo orden únicamente"],
+      ["A) Una ecuación con coeficientes variables", "B) Una ecuación sin variables", "C) Una ecuación con solo soluciones constantes", "D) Una ecuación con un término independiente distinto de cero"],
+      ["A) Cuando los valores que acompañan a y y sus derivadas dependen de x", "B) Cuando los valores que acompañan a y y sus derivadas son números fijos", "C) Cuando siempre son funciones trigonométricas", "D) Cuando siempre son polinomiales"],
+      ["A) Cuando los valores que acompañan a y y sus derivadas dependen de x", "B) Cuando los valores son siempre iguales", "C) Cuando dependen de una constante arbitraria", "D) Cuando son únicamente enteros"],
+      ["A) y'' + (x)y' + y = 0", "B) dy/dx = x^2 + y", "C) y'' + 2x y' + y = 0", "D) y'' + 3y' + 2y = 0"],
+      ["A) y'' + 2y' + 5y = 0", "B) y'' + (sin x)y' + y = 0", "C) y'' + 3y' + 2y = 0", "D) y' + 4y = 0"],
+      ["A) Mediante integrales triples", "B) Usando series de Fourier", "C) Mediante la ecuación característica y sus raíces", "D) Solo con transformadas de Laplace"],
+      ["A) Exponenciales y trigonométricas", "B) Logarítmicas y racionales", "C) Solo polinomiales", "D) Constantes"],
+      ["A) Siempre con la ecuación característica", "B) Solo con derivadas parciales", "C) Únicamente con métodos numéricos", "D) Con métodos como variación de parámetros o series de potencias"],
+      ["A) Porque eliminan soluciones", "B) Porque reducen el orden", "C) Porque representan una entrada externa o forzamiento al sistema", "D) Porque hacen que siempre sea constante"]
+    ];
+
+    const respuestas = ["A", "D", "B", "A", "D", "B", "C", "A", "D", "C"];
+
+    let indicePregunta = 0;
+    let puntaje = 0;
+    let tiempoRestante;
+    let temporizador;
+
+    const preguntaElem = document.getElementById("pregunta");
+    const opcionesElem = document.getElementById("opciones");
+    const progresoElem = document.getElementById("progreso");
+    const puntajeElem = document.getElementById("puntaje");
+    const resultadoElem = document.getElementById("resultado");
+    const temporizadorElem = document.getElementById("temporizador");
+
+    function mostrarPregunta() {
+      preguntaElem.textContent = preguntas[indicePregunta];
+      opcionesElem.innerHTML = "";
+      opciones[indicePregunta].forEach(opcion => {
+        const boton = document.createElement("button");
+        boton.textContent = opcion;
+        boton.className = "opcion";
+        boton.onclick = () => verificarRespuesta(opcion.charAt(0));
+        opcionesElem.appendChild(boton);
+      });
+      progresoElem.textContent = `Pregunta ${indicePregunta + 1} de ${preguntas.length}`;
+      
+      iniciarTemporizador();
+    }
+
+    function iniciarTemporizador() {
+      clearInterval(temporizador);
+      tiempoRestante = 20; // ⏱ tiempo en segundos
+      temporizadorElem.textContent = `⏰ Tiempo restante: ${tiempoRestante}s`;
+
+      temporizador = setInterval(() => {
+        tiempoRestante--;
+        temporizadorElem.textContent = `⏰ Tiempo restante: ${tiempoRestante}s`;
+        if (tiempoRestante <= 0) {
+          clearInterval(temporizador);
+          alert("⏰ Tiempo agotado!");
+          siguientePregunta();
+        }
+      }, 1000);
+    }
+
+    function verificarRespuesta(respuesta) {
+      clearInterval(temporizador);
+      if (respuesta === respuestas[indicePregunta]) {
+        puntaje++;
+        alert("✅ Correcto!");
+      } else {
+        alert("❌ Incorrecto. La respuesta era: " + respuestas[indicePregunta]);
+      }
+      siguientePregunta();
+    }
+
+    function siguientePregunta() {
+      indicePregunta++;
+      if (indicePregunta < preguntas.length) {
+        mostrarPregunta();
+      } else {
+        mostrarResultado();
+      }
+      puntajeElem.textContent = "Puntaje: " + puntaje;
+    }
+
+    function mostrarResultado() {
+      resultadoElem.textContent = `🎉 Juego terminado. Tu puntaje final es: ${puntaje} / ${preguntas.length}`;
+      opcionesElem.innerHTML = "";
+      preguntaElem.textContent = "";
+      progresoElem.textContent = "";
+      temporizadorElem.textContent = "";
+    }
+
+    mostrarPregunta();
+  </script>
+</body>
+</html>
